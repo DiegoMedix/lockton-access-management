@@ -26,3 +26,7 @@ dist-ssr/
 .vscode/
 .idea/
 *.log
+
+# Paquete de entrega ZIP
+LOCKTON_SEKURITAS_ENTREGA/
+LOCKTON_SEKURITAS_ENTREGA.zip

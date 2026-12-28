@@ -15,7 +15,49 @@ Permitir el registro y administración de usuarios, autenticación segura con JW
 - Node.js 20+ y npm
 - Docker y Docker Compose (para ejecutar SQL Server en contenedor)
 
-## Instalación y ejecución rápida (Entorno local)
+## Instalación rápida (Recomendada — Sin instalar Python ni Node.js)
+
+### Instalación rápida en Windows
+**Requisitos previos:** Windows 10/11 y **Docker Desktop** en ejecución.
+
+1. Abre **PowerShell** en la carpeta raíz del proyecto.
+2. Si PowerShell bloquea la ejecución de scripts, habilita la política para la sesión actual:
+   ```powershell
+   Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+   ```
+3. Ejecuta el instalador:
+   ```powershell
+   .\install-windows.ps1
+   ```
+4. Para iniciar o detener los servicios posteriormente (conservando los datos):
+   ```powershell
+   .\start-windows.ps1
+   .\stop-windows.ps1
+   ```
+
+### Instalación rápida en macOS
+**Requisitos previos:** macOS (Intel o Apple Silicon) y **Docker Desktop for Mac** en ejecución.
+> En equipos **Apple Silicon (M1/M2/M3/M4)**, habilita **Use Rosetta for x86_64/amd64 emulation** en *Docker Desktop → Settings → General* para ejecutar SQL Server 2022 (`linux/amd64`).
+
+1. Abre **Terminal** en la carpeta raíz del proyecto.
+2. Ejecuta el instalador:
+   ```bash
+   ./install-macos.sh
+   ```
+3. Para iniciar o detener los servicios posteriormente (conservando los datos):
+   ```bash
+   ./start-macos.sh
+   ./stop-macos.sh
+   ```
+
+### Acceso al sistema
+- **Frontend**: http://localhost:5173
+- **Backend**: http://localhost:8000
+- **Swagger / OpenAPI**: http://localhost:8000/docs
+
+Consulta [CREDENTIALS.md](CREDENTIALS.md) para ver las credenciales de demostración.
+
+## Instalación manual (Opcional)
 
 ### 1. Backend
 ```bash
