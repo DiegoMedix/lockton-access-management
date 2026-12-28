@@ -29,7 +29,7 @@ class MenuRepository:
             .order_by(Menu.id.asc())
         )
         if active_only:
-            stmt = stmt.where(Menu.is_active.is_(True))
+            stmt = stmt.where(Menu.is_active == True)  # noqa: E712
         return list(self.db.scalars(stmt).all())
 
     def get_assignment(self, user_id: int, menu_id: int) -> Optional[UserMenu]:
