@@ -122,3 +122,77 @@ def test_validation_error_returns_422(client):
         json={"full_name": "A", "username": "x", "email": "not-an-email", "password": "123"},
     )
     assert res.status_code == 422
+
+
+def test_password_policy_min_8_chars_and_bcrypt_hash(client, db_session):
+    from app.models.user import User
+    from sqlalchemy import select
+
+    token = login_as(client, "admin", "Admin123*")
+    headers = {"Authorization": f"Bearer {token}"}
+
+    # Contraseña menor a 8 caracteres rechazada en creación
+    short_res = client.post(
+        "/api/users",
+        headers=headers,
+        json={
+            "full_name": "Usuario Corto",
+            "username": "corto1",
+            "email": "corto1@lockton.com",
+            "password": "1234567",
+            "role_name": "USER",
+        },
+    )
+    assert short_res.status_code == 422
+
+    # Creación válida con 8+ caracteres y verificación de hash bcrypt
+    ok_res = client.post(
+        "/api/users",
+        headers=headers,
+        json={
+            "full_name": "Usuario Seguro",
+            "username": "seguro1",
+            "email": "seguro1@lockton.com",
+            "password": "Password8*",
+            "role_name": "USER",
+        },
+    )
+    assert ok_res.status_code == 201
+    body = ok_res.json()
+    assert "password_hash" not in body
+    assert "password" not in body
+
+    db_user = db_session.scalar(select(User).where(User.username == "seguro1"))
+    assert db_user is not None
+    assert db_user.password_hash.startswith("$2b$")
+
+    # Contraseña menor a 8 caracteres rechazada en actualización
+    upd_short = client.put(f"/api/users/{body['id']}", headers=headers, json={"password": "abc1234"})
+    assert upd_short.status_code == 422
+
+    # Actualización válida con 8+ caracteres
+    upd_ok = client.put(f"/api/users/{body['id']}", headers=headers, json={"password": "NewPassword8*"})
+    assert upd_ok.status_code == 200
+
+
+def test_login_rate_limiting_and_recovery(client, monkeypatch):
+    from app.core import rate_limiter
+
+    monkeypatch.setattr(rate_limiter.settings, "LOGIN_RATE_LIMIT_ATTEMPTS", 5)
+    monkeypatch.setattr(rate_limiter.settings, "LOGIN_RATE_LIMIT_WINDOW_SECONDS", 1)
+
+    for _ in range(5):
+        res = client.post("/api/auth/login", json={"identifier": "admin", "password": "WrongPassword"})
+        assert res.status_code == 401
+
+    # 6to intento dentro de la ventana -> 429 con Retry-After
+    blocked = client.post("/api/auth/login", json={"identifier": "admin", "password": "WrongPassword"})
+    assert blocked.status_code == 429
+    assert "Retry-After" in blocked.headers
+
+    # Recuperación después de vencer la ventana
+    import time
+
+    time.sleep(1.1)
+    recovered = client.post("/api/auth/login", json={"identifier": "admin", "password": "Admin123*"})
+    assert recovered.status_code == 200

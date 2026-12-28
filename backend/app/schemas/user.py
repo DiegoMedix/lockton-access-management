@@ -15,7 +15,7 @@ class UserCreate(BaseModel):
     full_name: str = Field(..., min_length=2, max_length=150)
     username: str = Field(..., min_length=3, max_length=80, pattern=r"^[a-zA-Z0-9_.-]+$")
     email: EmailStr
-    password: str = Field(..., min_length=6, max_length=128)
+    password: str = Field(..., min_length=8, max_length=128, description="Contraseña de al menos 8 caracteres")
     role_name: str = Field(default="USER", pattern=r"^(ADMIN|USER)$")
     is_active: bool = True
 
@@ -24,7 +24,7 @@ class UserUpdate(BaseModel):
     full_name: Optional[str] = Field(default=None, min_length=2, max_length=150)
     username: Optional[str] = Field(default=None, min_length=3, max_length=80, pattern=r"^[a-zA-Z0-9_.-]+$")
     email: Optional[EmailStr] = None
-    password: Optional[str] = Field(default=None, min_length=6, max_length=128)
+    password: Optional[str] = Field(default=None, min_length=8, max_length=128, description="Nueva contraseña (mínimo 8 caracteres)")
     role_name: Optional[str] = Field(default=None, pattern=r"^(ADMIN|USER)$")
 
 
