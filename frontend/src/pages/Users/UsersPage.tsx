@@ -284,7 +284,7 @@ export const UsersPage: React.FC = () => {
                 <input
                   type="password"
                   required={!editingUser}
-                  minLength={6}
+                  minLength={8}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"

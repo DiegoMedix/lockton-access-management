@@ -18,3 +18,5 @@ pytest -v
 6. Rechazo de inicio de sesión para usuarios inactivos (`HTTP 403`).
 7. Asignación de menús sin duplicados y retiro de menús (`HTTP 200`, `HTTP 204`).
 8. Validación de datos inválidos (`HTTP 422`).
+9. Política de contraseñas (mínimo 8 caracteres en creación/actualización y almacenamiento `bcrypt`).
+10. Limitación de intentos de login (`HTTP 429` con `Retry-After` y recuperación tras vencer la ventana).
